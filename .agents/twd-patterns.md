@@ -62,6 +62,11 @@ beforeEach(reset)
 `visit()`. When you add server state or a slice, clear it too: in `testing.server.ts` for the server, and in
 `twd-tests/TwdSetup.tsx` for the store.
 
+## Shared steps
+
+`twd-tests/shopper.ts` has the steps tests repeat: `click()`, `addToCart()`, `signIn()` and `fillShipping()`. Use them
+before writing your own. `visit()` also works for routes that redirect.
+
 ## Reading server data
 
 The types and seed data are in `catalog.server.ts`, `session.server.ts`, `orders.server.ts` and `shipping.ts`. Read them
