@@ -1,5 +1,8 @@
 import { defineRoutes, index, layout, route } from '@reduxjs/waypoint'
 
+// Development only. Tests pass through this page to start each visit from scratch.
+const testRoutes = process.env.NODE_ENV === 'development' ? [route('__test/blank', './twd-tests/blank.tsx')] : []
+
 export const routes = defineRoutes([
   layout('./routes/layout.tsx', [
     index('./routes/home.tsx'), // /
@@ -13,5 +16,6 @@ export const routes = defineRoutes([
       route('review', './routes/review.tsx'),
       route('orders/:orderId', './routes/order.tsx'),
     ]),
+    ...testRoutes,
   ]),
 ])

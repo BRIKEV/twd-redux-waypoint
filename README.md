@@ -103,7 +103,21 @@ Waypoint renders its own HTML, so the plugin has no `index.html` to add its scri
 
 Use the `visit()` helper from [`twd-tests/app.ts`](./twd-tests/app.ts) instead of `twd.visit()`.
 
-`twd.visit()` changes the URL with `history.pushState` and a `popstate` event. Waypoint 0.9 reloads the document when it doesn't recognize a history entry, and a reload stops the test run. The helper calls Waypoint's `useNavigate`, so the page stays alive.
+`twd.visit()` changes the URL with `history.pushState` and a `popstate` event. Waypoint 0.9 reloads the document when it doesn't recognize a history entry, and a reload stops the test run. The helper calls Waypoint's `useNavigate`, so the document stays alive.
+
+Waypoint also keeps a page mounted, with its React state, when you navigate to the URL it already shows. To start every visit from scratch, `visit()` first passes through an empty page. Add that route to your root layout, in development only:
+
+```ts
+// routes.ts
+const testRoutes = process.env.NODE_ENV === 'development' ? [route('__test/blank', './twd-tests/blank.tsx')] : []
+
+export const routes = defineRoutes([
+  layout('./routes/layout.tsx', [
+    // your routes
+    ...testRoutes,
+  ]),
+])
+```
 
 ### 4. Reset state between tests
 

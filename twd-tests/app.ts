@@ -12,10 +12,14 @@ async function go(url: string) {
   await twd.waitFor(() => expect(location.href).to.equal(href), { timeout: 5000 })
 }
 
-/** Use instead of twd.visit(). It navigates with Waypoint's router, so the page and the test run stay alive. */
+/**
+ * Use instead of twd.visit(). It navigates with Waypoint's router, so the page and the test run stay alive.
+ *
+ * Navigating to the URL that is already open keeps the page mounted, along with its React state. Passing through a
+ * blank page unmounts it first.
+ */
 export async function visit(url: string) {
-  // Leave the page first when it is already open, so it mounts again and its loaders rerun.
-  if (new URL(url, location.href).href === location.href) await go(url === '/' ? '/products' : '/')
+  await go('/__test/blank')
   await go(url)
 }
 
