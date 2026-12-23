@@ -13,7 +13,8 @@
     "dev": "vite",
     "build": "vite build",
     "start": "waypoint-server",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test:ci": "twd-cli run"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",
@@ -29,6 +30,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-rsc": "^0.5.41",
+    "twd-cli": "^1.15.0",
     "twd-js": "^1.16.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
