@@ -11,10 +11,15 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:ci": "CI=true vite",
     "build": "vite build",
     "start": "waypoint-server",
     "typecheck": "tsc -b",
-    "test:ci": "twd-cli run"
+    "test:ci": "twd-cli run",
+    "collect:coverage:server": "curl -sSf --create-dirs -o .nyc_output/server.json http://localhost:5190/__test/coverage",
+    "collect:coverage:text": "nyc report --reporter=text",
+    "collect:coverage:html": "nyc report --reporter=html --report-dir=coverage",
+    "collect:coverage:lcov": "nyc report --reporter=lcov --report-dir=coverage"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",
@@ -26,14 +31,20 @@
   },
   "devDependencies": {
     "@reduxjs/waypoint-vite": "~0.9.0",
+    "@types/istanbul-lib-instrument": "^1.7.8",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-rsc": "^0.5.41",
+    "istanbul-lib-instrument": "^6.0.3",
+    "nyc": "^18.0.0",
     "twd-cli": "^1.15.0",
     "twd-js": "^1.16.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
   },
-  "packageManager": "pnpm@12.30.1"
+  "packageManager": "pnpm@12.30.1",
+  "nyc": {
+    "extension": [".ts", ".tsx"]
+  }
 }

@@ -9,3 +9,7 @@ dist/
 
 # TWD run reports
 .twd/
+
+# Coverage
+.nyc_output/
+coverage/
