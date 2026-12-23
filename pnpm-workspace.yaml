@@ -1,2 +1,6 @@
 allowBuilds:
   puppeteer: true
+
+# The twd-cli `record` action runs `npx puppeteer`, which only finds packages at the project root.
+publicHoistPattern:
+  - puppeteer

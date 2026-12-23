@@ -66,10 +66,14 @@ jobs:
         continue-on-error: true
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OUTCOME: ${{ steps.rec.outcome }}
           CLIPS: ${{ steps.rec.outputs.clip-count }}
           VIDEO_URL: ${{ steps.rec.outputs.artifact-url }}
         run: |
-          if [ "${CLIPS:-0}" = "0" ]; then
+          if [ "$OUTCOME" != "success" ]; then
+            gh pr comment "$PR_NUMBER" --body "The recording failed. [See the log](${RUN_URL})."
+          elif [ "${CLIPS:-0}" = "0" ]; then
             gh pr comment "$PR_NUMBER" --body "Nothing to record: this branch added no TWD tests."
           else
             gh pr comment "$PR_NUMBER" --body "Recording: ${CLIPS} clip(s), one per test this branch added. [Download the artifact](${VIDEO_URL}) and unzip it."
