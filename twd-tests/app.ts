@@ -18,3 +18,10 @@ export async function visit(url: string) {
   if (new URL(url, location.href).href === location.href) await go(url === '/' ? '/products' : '/')
   await go(url)
 }
+
+/** Clear the server session and the Redux store. The page keeps its old data until the next visit(). */
+export async function reset() {
+  const response = await fetch('/__test/reset', { method: 'POST' })
+  if (response.status !== 204) throw new Error(`Reset failed with status ${response.status}.`)
+  app().clearStore()
+}

@@ -11,10 +11,11 @@ const recent = createSlice({
       const id = action.payload
       return [id, ...ids.filter((previous) => previous !== id)].slice(0, 3)
     },
+    cleared: () => initialState,
   },
 })
 
-export const { viewed } = recent.actions
+export const { viewed, cleared } = recent.actions
 
 const createStore = defineStore({ reducer: { recent: recent.reducer } })
 
