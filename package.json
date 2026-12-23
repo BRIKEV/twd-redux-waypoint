@@ -1,28 +1,36 @@
 {
-  "name": "waypoint-outfitters",
+  "name": "twd-redux-waypoint",
+  "version": "0.0.0",
   "private": true,
+  "description": "Redux Waypoint testing example: in-browser tests with TWD against real loaders, actions and sessions.",
+  "keywords": ["redux-waypoint", "redux", "testing", "twd", "react-server-components", "ssr", "vite", "e2e"],
+  "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": "^24.20.0 || >=26.0.0"
+  },
   "scripts": {
-    "build": "vite build",
     "dev": "vite",
+    "build": "vite build",
     "start": "waypoint-server",
     "typecheck": "tsc -b"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",
-    "@reduxjs/waypoint": "latest",
-    "@reduxjs/waypoint-server": "latest",
+    "@reduxjs/waypoint": "~0.9.0",
+    "@reduxjs/waypoint-server": "~0.9.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-redux": "^9.3.1"
+    "react-redux": "^9.3.2"
   },
   "devDependencies": {
-    "@reduxjs/waypoint-vite": "latest",
-    "@types/node": "^24.19.2",
-    "@types/react": "^19.3.3",
+    "@reduxjs/waypoint-vite": "~0.9.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-rsc": "^0.5.39",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.8"
-  }
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "packageManager": "pnpm@12.30.1"
 }
