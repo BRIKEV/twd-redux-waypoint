@@ -58,6 +58,7 @@ jobs:
         with:
           changed-since: ${{ github.event.pull_request.base.sha }}
           artifact-name: twd-recording-pr-${{ github.event.pull_request.number }}
+          retention-days: 90
 
       # Best effort: zero clips is a normal outcome, not a failure.
       - name: Comment the link
