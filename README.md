@@ -180,6 +180,10 @@ Server counters keep adding up until the server stops, so restart `pnpm dev:ci` 
 
 [`.github/workflows/twd-record.yml`](./.github/workflows/twd-record.yml) records videos. Add the `record` label to a pull request and it comments a link to one video for each test the branch added. Create that label in your repository first.
 
+This one was recorded in [pull request #1](https://github.com/BRIKEV/twd-redux-waypoint/pull/1):
+
+![Recorded TWD test: the checkout form shows its errors and keeps what the customer typed](./docs/recorded-test-shipping-errors.gif)
+
 `pnpm lint:twd` finds common mistakes, such as a missing `await` or a forgotten `it.only`, without opening a browser.
 
 ## Versions
