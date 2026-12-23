@@ -169,7 +169,11 @@ Server counters keep adding up until the server stops, so restart `pnpm dev:ci` 
 
 ## Continuous integration
 
-[`.github/workflows/ci.yml`](./.github/workflows/ci.yml) checks the types, builds the app, runs the tests with the `twd-cli` GitHub Action and prints the combined coverage.
+[`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on every push and pull request to `main`. It lints the tests, checks the types, builds the app and runs the tests with the `twd-cli` GitHub Action. The run page shows the test results and the combined coverage, and you can download both reports.
+
+[`.github/workflows/twd-record.yml`](./.github/workflows/twd-record.yml) records videos. Add the `record` label to a pull request and it comments a link to one video for each test the branch added. Create that label in your repository first.
+
+`pnpm lint:twd` finds common mistakes, such as a missing `await` or a forgotten `it.only`, without opening a browser.
 
 ## Versions
 

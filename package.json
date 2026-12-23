@@ -15,6 +15,7 @@
     "build": "vite build",
     "start": "waypoint-server",
     "typecheck": "tsc -b",
+    "lint:twd": "twd-lint",
     "test:ci": "twd-cli run",
     "collect:coverage:server": "curl -sSf --create-dirs -o .nyc_output/server.json http://localhost:5190/__test/coverage",
     "collect:coverage:text": "nyc report --reporter=text",
@@ -40,6 +41,7 @@
     "nyc": "^18.0.0",
     "twd-cli": "^1.15.0",
     "twd-js": "^1.16.1",
+    "twd-lint": "^1.0.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
   },
