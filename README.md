@@ -2,7 +2,7 @@
 
 A working example of how to test a [Redux Waypoint](https://waypoint.reduxjs.org/) app in the browser with [TWD (Test While Developing)](https://twd.dev). The tests run in a sidebar next to your app and use the real loaders, actions, middleware and sessions. No request is mocked.
 
-![Redux Waypoint tests running in the TWD sidebar, from the catalog to a confirmed order](./docs/twd-redux-waypoint-testing.gif)
+![Three Redux Waypoint tests played from the TWD sidebar: an unknown order, a cart at the stock limit and a shipping form with errors](./docs/twd-redux-waypoint-testing.gif)
 
 ## Run it
 
