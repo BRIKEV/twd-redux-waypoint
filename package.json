@@ -40,7 +40,7 @@
     "istanbul-lib-instrument": "^6.0.3",
     "nyc": "^18.0.0",
     "twd-cli": "^1.15.0",
-    "twd-js": "^1.16.1",
+    "twd-js": "^1.17.0",
     "twd-lint": "^1.0.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"
