@@ -13,3 +13,5 @@ dist/
 # Coverage
 .nyc_output/
 coverage/
+*.db
+*.db-*

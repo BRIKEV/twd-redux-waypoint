@@ -53,7 +53,7 @@ export function coverage(): Plugin {
       const path = relative(root, file)
       if (!/^((routes|components)\/.+|[^/]+)\.tsx?$/.test(path)) return
       // Leave out the test support and the route list, which has no behavior of its own.
-      if (['coverage.server.ts', 'testing.server.ts', 'routes.ts', 'vite.config.ts'].includes(path)) return
+      if (['coverage.server.ts', 'testing.server.ts', 'seed.server.ts', 'routes.ts', 'vite.config.ts'].includes(path)) return
 
       const instrument = instrumenters[file.endsWith('.tsx') ? 'tsx' : 'ts']
       const instrumented = instrument.instrumentSync(code, file)

@@ -4,6 +4,8 @@ A working example of how to test a [Redux Waypoint](https://waypoint.reduxjs.org
 
 ![Three Redux Waypoint tests played from the TWD sidebar: an unknown order, a cart at the stock limit and a shipping form with errors](./docs/twd-redux-waypoint-testing.gif)
 
+> **This branch uses a real database.** The catalog, sessions and orders are in SQLite, and an order takes its items out of stock. The tests, routes and components are the same as in `main`. Only the server files that store data changed, and `reset()` now restores the seed data.
+
 ## Run it
 
 You need pnpm and Node.js 24.20 or newer in the 24.x line, or Node.js 26 or later.
@@ -134,10 +136,10 @@ beforeEach(reset)
 
 `reset()` clears both places where this app keeps state:
 
-- **Server session:** a `POST` to `/__test/reset` signs the visitor out and empties the cart. The middleware in [`testing.server.ts`](./testing.server.ts) works only in development and is left out of production builds.
+- **Database:** a `POST` to `/__test/reset` empties every table and loads the seed data again. The middleware in [`testing.server.ts`](./testing.server.ts) works only in development and is left out of production builds.
 - **Redux store:** the `cleared` action in [`store.ts`](./store.ts) empties the list of viewed products.
 
-The reset affects only the caller's session, so several test runs can share one server. If your app uses a shared database, reset its test data in the same endpoint and give each parallel run its own database.
+The reset affects everyone who uses the database. To run tests in parallel, start one server for each run and give each its own file with `DATABASE_FILE`.
 
 ## Code coverage for loaders and actions
 
@@ -160,7 +162,7 @@ Use `pnpm collect:coverage:html` for a report you can browse in `coverage/index.
 | Counted code | Lines covered |
 | --- | --- |
 | Browser only | 42.16% |
-| Browser and server | 95.77% |
+| Browser and server | 95.43% |
 
 The report also shows what is missing. For example, no test makes the reviews fail to load or adds an unknown product.
 

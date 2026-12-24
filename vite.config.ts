@@ -9,8 +9,8 @@ export default defineConfig({
   server: {
     port: 5190,
     strictPort: true,
-    // twd-cli writes its report here. Without this, each run reloads every open tab.
-    watch: { ignored: ['**/.twd/**'] },
+    // twd-cli writes its report and the app writes its database. Without this, each write reloads every open tab.
+    watch: { ignored: ['**/.twd/**', '**/*.db*'] },
   },
   plugins: [
     waypoint(),
