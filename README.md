@@ -2,7 +2,7 @@
 
 A working example of how to test a [Redux Waypoint](https://waypoint.reduxjs.org/) app in the browser with [TWD (Test While Developing)](https://twd.dev). The tests run in a sidebar next to your app and use the real loaders, actions, middleware and sessions. No request is mocked.
 
-![Redux Waypoint tests running in the TWD sidebar, from the catalog to a confirmed order](./docs/twd-redux-waypoint-testing.gif)
+![Three Redux Waypoint tests played from the TWD sidebar: an unknown order, a cart at the stock limit and a shipping form with errors](./docs/twd-redux-waypoint-testing.gif)
 
 ## Run it
 
@@ -27,7 +27,7 @@ The official [testing guide](https://waypoint.reduxjs.org/docs/guides/testing/) 
 
 - **See every scenario.** Each test is listed next to your app. Run one and the app stays on the screen it reached, a bit like opening a story in Storybook, but with your real routes and data.
 - **No rebuild.** Tests run on the dev server and reload when you edit them.
-- **Fast.** The six tests here, including a full checkout, take about four seconds.
+- **Fast.** The 19 tests here, including two full checkouts, take about 15 seconds.
 - **Same tests in CI.** `twd-cli` runs them headlessly with no changes.
 - **Coverage for both sides.** One report combines browser and server code.
 
@@ -35,7 +35,7 @@ The two approaches work well together. Keep unit tests for pure logic, and use r
 
 ## What is tested
 
-The app is an outdoor equipment store with a catalog, cart, sign-in, checkout and orders. The tests are in [`twd-tests/storefront.twd.test.ts`](./twd-tests/storefront.twd.test.ts).
+The app is an outdoor equipment store with a catalog, cart, sign-in, checkout and orders. The tests are in [`twd-tests`](./twd-tests), with one file for each area. Steps they share, such as signing in, are in [`shopper.ts`](./twd-tests/shopper.ts).
 
 | Test | Waypoint feature |
 | --- | --- |
@@ -45,6 +45,13 @@ The app is an outdoor equipment store with a catalog, cart, sign-in, checkout an
 | Remembers a viewed product | Your own Redux slice, read with `select` |
 | Asks a signed-out customer to sign in | Route middleware and redirects |
 | Places an order | Forms, sessions and the full checkout |
+| Filters, sorts and searches the catalog | `GET` forms and search params in loaders |
+| Streams the reviews after the product | Deferred data and `Suspense` |
+| Shows a not found page for an unknown product or order | Loader responses with a status |
+| Changes quantities, removes products and stops at the available stock | `useAction` and action issues |
+| Shows the shipping errors and keeps what the customer typed | Field errors and preserved form values |
+| Returns to the cart when there is nothing to buy | Redirects from a loader |
+| Lists a placed order and signs out | Data for the signed-in customer |
 
 A test reads like the steps a customer takes:
 
@@ -148,14 +155,14 @@ pnpm collect:coverage:server
 pnpm collect:coverage:text
 ```
 
-Use `pnpm collect:coverage:html` for a report you can browse in `coverage/index.html`. These are the results for the six tests in this repository:
+Use `pnpm collect:coverage:html` for a report you can browse in `coverage/index.html`. These are the results for the 19 tests in this repository:
 
 | Counted code | Lines covered |
 | --- | --- |
-| Browser only | 39.87% |
-| Browser and server | 86.38% |
+| Browser only | 42.16% |
+| Browser and server | 95.77% |
 
-The report also shows what is missing. For example, no test opens the account page or changes a quantity in the cart.
+The report also shows what is missing. For example, no test makes the reviews fail to load or adds an unknown product.
 
 ### How it works
 
@@ -172,6 +179,10 @@ Server counters keep adding up until the server stops, so restart `pnpm dev:ci` 
 [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on every push and pull request to `main`. It lints the tests, checks the types, builds the app and runs the tests with the `twd-cli` GitHub Action. The run page shows the test results and the combined coverage, and you can download both reports.
 
 [`.github/workflows/twd-record.yml`](./.github/workflows/twd-record.yml) records videos. Add the `record` label to a pull request and it comments a link to one video for each test the branch added. Create that label in your repository first.
+
+This one was recorded in [pull request #1](https://github.com/BRIKEV/twd-redux-waypoint/pull/1):
+
+![Recorded TWD test: the checkout form shows its errors and keeps what the customer typed](./docs/recorded-test-shipping-errors.gif)
 
 `pnpm lint:twd` finds common mistakes, such as a missing `await` or a forgotten `it.only`, without opening a browser.
 

@@ -5,22 +5,20 @@ function app() {
   return window.waypointTest
 }
 
-async function go(url: string) {
-  const { href } = new URL(url, location.href)
-  app().navigate(url)
-  // Waypoint updates the address and the page together, once the destination is ready.
-  await twd.waitFor(() => expect(location.href).to.equal(href), { timeout: 5000 })
-}
+const blank = '/__test/blank'
 
 /**
  * Use instead of twd.visit(). It navigates with Waypoint's router, so the page and the test run stay alive.
  *
  * Navigating to the URL that is already open keeps the page mounted, along with its React state. Passing through a
- * blank page unmounts it first.
+ * blank page unmounts it first. Waypoint updates the address and the page together, once the destination is ready, so
+ * leaving the blank page means the visit is complete, even when the route redirects somewhere else.
  */
 export async function visit(url: string) {
-  await go('/__test/blank')
-  await go(url)
+  app().navigate(blank)
+  await twd.waitFor(() => expect(location.pathname).to.equal(blank), { timeout: 5000 })
+  app().navigate(url)
+  await twd.waitFor(() => expect(location.pathname).to.not.equal(blank), { timeout: 5000 })
 }
 
 /** Clear the server session and the Redux store. The page keeps its old data until the next visit(). */

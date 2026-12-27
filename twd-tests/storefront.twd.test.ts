@@ -1,26 +1,8 @@
-import { expect, screenDom, twd, userEvent } from 'twd-js'
+import { expect, screenDom, twd } from 'twd-js'
 import { beforeEach, describe, it } from 'twd-js/runner'
 
 import { reset, visit } from './app'
-
-const shipping = {
-  Name: 'Robin Hiker',
-  Email: 'robin@example.com',
-  'Street address': '1 Trail Road',
-  City: 'Boulder',
-  Region: 'CO',
-  'Postal code': '80301',
-}
-
-async function click(role: 'button' | 'link', name: string) {
-  await userEvent.click(await screenDom.findByRole(role, { name }))
-}
-
-async function addToCart(productId: string) {
-  await visit(`/products/${productId}`)
-  await click('button', 'Add to cart')
-  await screenDom.findByText('Added to cart.')
-}
+import { addToCart, click, fillShipping } from './shopper'
 
 describe('Storefront', () => {
   beforeEach(reset)
@@ -67,10 +49,7 @@ describe('Storefront', () => {
     await click('link', 'Checkout')
     await click('button', 'Continue as Robin')
 
-    await screenDom.findByRole('heading', { name: 'Shipping details' })
-    for (const [label, value] of Object.entries(shipping)) {
-      await userEvent.type(screenDom.getByLabelText(label), value)
-    }
+    await fillShipping()
     await click('button', 'Review order')
     await click('button', 'Pay with WayPal')
 
