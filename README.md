@@ -175,7 +175,7 @@ Server counters keep adding up until the server stops, so restart `pnpm dev:ci` 
 
 ## Versions
 
-Tested with Redux Waypoint 0.9.0, `twd-js` 1.18.0, `twd-cli` 1.17.0, React 19.3 and Vite 8.4. Waypoint is still below 1.0, so a later version may change the behavior described here.
+Tested with Redux Waypoint 0.9.0, `twd-js` 1.19.0, `twd-cli` 1.17.0, React 19.3 and Vite 8.4. Waypoint is still below 1.0, so a later version may change the behavior described here.
 
 ## Credits
 
