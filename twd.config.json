@@ -1,4 +1,5 @@
 {
   "url": "http://localhost:5190",
+  "webServer": { "command": "pnpm dev:ci -- --strictPort" },
   "coverage": true
 }

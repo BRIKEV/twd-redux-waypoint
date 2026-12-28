@@ -17,7 +17,7 @@
     "typecheck": "tsc -b",
     "lint:twd": "twd-lint",
     "test:ci": "twd-cli run",
-    "collect:coverage:server": "curl -sSf --create-dirs -o .nyc_output/server.json http://localhost:5190/__test/coverage",
+    "collect:coverage:server": "curl -sSf --create-dirs -o .nyc_output/server.json http://localhost:5190/__test/coverage || test -s .nyc_output/server.json",
     "collect:coverage:text": "nyc report --reporter=text",
     "collect:coverage:html": "nyc report --reporter=html --report-dir=coverage",
     "collect:coverage:lcov": "nyc report --reporter=lcov --report-dir=coverage"
@@ -39,8 +39,8 @@
     "@vitejs/plugin-rsc": "^0.5.41",
     "istanbul-lib-instrument": "^6.0.3",
     "nyc": "^18.0.0",
-    "twd-cli": "^1.15.0",
-    "twd-js": "^1.17.0",
+    "twd-cli": "^1.17.0",
+    "twd-js": "^1.18.0",
     "twd-lint": "^1.0.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.5"

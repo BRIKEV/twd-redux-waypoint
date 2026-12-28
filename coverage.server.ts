@@ -1,6 +1,7 @@
 import type { Plugin } from 'vite'
 
 import { createInstrumenter } from 'istanbul-lib-instrument'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { relative } from 'node:path'
 
 function instrumenter(jsx: boolean) {
@@ -61,11 +62,23 @@ export function coverage(): Plugin {
     },
 
     /** Vite runs loaders, actions and server rendering in its own process, so their counters are on this global. */
-    configureServer({ middlewares }) {
-      middlewares.use('/__test/coverage', (_request, response) => {
+    configureServer(server) {
+      const coverageJson = () => JSON.stringify(Reflect.get(globalThis, '__coverage__') ?? {})
+
+      // twd-cli stops this server when the run ends, so write the counters before they disappear.
+      const persistCoverage = () => {
+        mkdirSync('.nyc_output', { recursive: true })
+        writeFileSync('.nyc_output/server.json', coverageJson())
+      }
+
+      server.middlewares.use('/__test/coverage', (_request, response) => {
         response.setHeader('Content-Type', 'application/json')
-        response.end(JSON.stringify(Reflect.get(globalThis, '__coverage__') ?? {}))
+        response.end(coverageJson())
       })
+
+      server.httpServer?.once('close', persistCoverage)
+      process.once('SIGTERM', persistCoverage)
+      process.once('SIGINT', persistCoverage)
     },
   }
 }

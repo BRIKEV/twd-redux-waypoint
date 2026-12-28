@@ -229,11 +229,11 @@ importers:
         specifier: ^18.0.0
         version: 18.0.0(supports-color@7.2.0)
       twd-cli:
-        specifier: ^1.15.0
-        version: 1.15.0(@types/json-schema@7.0.15)
-      twd-js:
         specifier: ^1.17.0
-        version: 1.17.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.17.0(@types/json-schema@7.0.15)
+      twd-js:
+        specifier: ^1.18.0
+        version: 1.18.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       twd-lint:
         specifier: ^1.0.1
         version: 1.0.1(supports-color@7.2.0)
@@ -1691,13 +1691,13 @@ packages:
   turbo-stream@3.2.1:
     resolution: {integrity: sha512-BaX0eWz3IrypOVDFqPv3VGD6uZZW8y3oFAOJqZQ+oopmOyQ8/xNm7IMwAJFvxax2DBa8zSk+/AeqA6D6b1PXGg==}
 
-  twd-cli@1.15.0:
-    resolution: {integrity: sha512-C9ZTRnd8x+hQs5scm8UCbGuYk3zNMH2stVjeYbbHqPKO1++W0ReJFIrYQcV9KwEklbjNhchY0wxgrKbnX0ZfCg==}
+  twd-cli@1.17.0:
+    resolution: {integrity: sha512-717//aFMn3d8hf4dF8Hzj9UdOyRXcFe87I7MFPvntsz0dOCRvuPNrPkS/K7J1lmykexTCSsVAuTfrBsnIVCkKQ==}
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  twd-js@1.17.0:
-    resolution: {integrity: sha512-seKQvlcM12L5aaxQYXpXEj9uwNj08KtXZlvf3OQjavkX7vbau0FBYZR9eeAizOeVc84i/96cP6Ur3vehbJao0w==}
+  twd-js@1.18.0:
+    resolution: {integrity: sha512-g1ivrJ9pY3u/hBDmLjK3h/k/X+HDBlBxnk6fIIjDE3AqWKTQSt1dpIwkMIeOHUr7WXvSnbUk2ph3oXlMUUVq9Q==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -3175,7 +3175,7 @@ snapshots:
 
   turbo-stream@3.2.1: {}
 
-  twd-cli@1.15.0(@types/json-schema@7.0.15):
+  twd-cli@1.17.0(@types/json-schema@7.0.15):
     dependencies:
       istanbul-lib-coverage: 3.2.2
       openapi-mock-validator: 0.3.0(@types/json-schema@7.0.15)
@@ -3187,7 +3187,7 @@ snapshots:
       - utf-8-validate
       - yauzl
 
-  twd-js@1.17.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  twd-js@1.18.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.15(@testing-library/dom@10.4.2)

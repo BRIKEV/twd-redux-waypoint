@@ -18,7 +18,7 @@ Use pnpm, never npm: mixing them breaks `node_modules`.
 
 ### Runner Commands
 
-Only the dev server has to be up (`pnpm dev`, or `pnpm dev:ci` to count coverage).
+`twd-cli run` starts `pnpm dev:ci -- --strictPort` when port 5190 is free, and stops that server at the end. If the app is already running, it uses that server and leaves it running. `dev:ci` turns coverage on.
 
 ```bash
 # Run all tests

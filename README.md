@@ -15,11 +15,13 @@ pnpm dev
 
 Open http://localhost:5190 and press **Run All** in the sidebar.
 
-To run the same tests headlessly, keep the dev server running and use a second terminal:
+To run the same tests headlessly:
 
 ```sh
 pnpm test:ci
 ```
+
+`twd-cli` starts `pnpm dev:ci` when nothing is listening on port 5190, then stops that server when the run ends. If the app is already running, it uses that server and leaves it running.
 
 ## Why TWD for Redux Waypoint
 
@@ -134,19 +136,15 @@ The reset affects only the caller's session, so several test runs can share one 
 
 ## Code coverage for loaders and actions
 
-One run measures the browser code and the server code: loaders, actions, middleware and `.server.ts` files. Stop `pnpm dev` first, then start the server with coverage on:
-
-```sh
-pnpm dev:ci
-```
-
-In a second terminal, run the tests and print the report:
+One run measures the browser code and the server code: loaders, actions, middleware and `.server.ts` files. Stop `pnpm dev` first, then run the tests and print the report:
 
 ```sh
 pnpm test:ci
 pnpm collect:coverage:server
 pnpm collect:coverage:text
 ```
+
+`pnpm test:ci` starts `pnpm dev:ci`, which turns coverage on. The plugin serves the server counters at `/__test/coverage` and writes them to `.nyc_output/server.json` when that server stops.
 
 Use `pnpm collect:coverage:html` for a report you can browse in `coverage/index.html`. These are the results for the six tests in this repository:
 
@@ -162,14 +160,14 @@ The report also shows what is missing. For example, no test opens the account pa
 `vite-plugin-istanbul` skips server code, and it runs after Waypoint has split each route into a server part and a browser part. The small Vite plugin in [`coverage.server.ts`](./coverage.server.ts) adds the counters before that split, so both sides count the same lines:
 
 1. `twd-cli` saves the browser counters.
-2. In development, Vite runs your loaders and actions in its own process. The plugin serves those counters at `/__test/coverage`, and `collect:coverage:server` saves them.
+2. In development, Vite runs your loaders and actions in its own process. The plugin serves those counters at `/__test/coverage`, and `collect:coverage:server` saves them. If `twd-cli` already stopped the server, it reads the file the plugin wrote on shutdown.
 3. `nyc` adds both files together.
 
 Server counters keep adding up until the server stops, so restart `pnpm dev:ci` when you want fresh numbers. The plugin is never part of a production build.
 
 ## Continuous integration
 
-[`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on every push and pull request to `main`. It lints the tests, checks the types, builds the app and runs the tests with the `twd-cli` GitHub Action. The run page shows the test results and the combined coverage, and you can download both reports.
+[`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on every push and pull request to `main`. It lints the tests, checks the types, builds the app and runs the tests with the `twd-cli` GitHub Action. `twd-cli` starts the dev server from `twd.config.json`. The run page shows the test results and the combined coverage, and you can download both reports.
 
 [`.github/workflows/twd-record.yml`](./.github/workflows/twd-record.yml) records videos. Add the `record` label to a pull request and it comments a link to one video for each test the branch added. Create that label in your repository first.
 
@@ -177,7 +175,7 @@ Server counters keep adding up until the server stops, so restart `pnpm dev:ci` 
 
 ## Versions
 
-Tested with Redux Waypoint 0.9.0, `twd-js` 1.16.1, `twd-cli` 1.15.0, React 19.3 and Vite 8.4. Waypoint is still below 1.0, so a later version may change the behavior described here.
+Tested with Redux Waypoint 0.9.0, `twd-js` 1.18.0, `twd-cli` 1.17.0, React 19.3 and Vite 8.4. Waypoint is still below 1.0, so a later version may change the behavior described here.
 
 ## Credits
 

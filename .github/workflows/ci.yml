@@ -39,19 +39,10 @@ jobs:
       - name: Build
         run: pnpm build
 
-      - name: Start dev server
-        run: |
-          nohup pnpm dev:ci > vite.log 2>&1 &
-          npx wait-on http://localhost:5190
-
       - name: Run TWD tests
         uses: BRIKEV/twd-cli/.github/actions/run@main
 
-      - name: Show the dev server log
-        if: failure()
-        run: cat vite.log || true
-
-      # The server counters live in the dev server, so collect them while it is still running.
+      # twd-cli stops the dev server at the end of the run. The coverage plugin writes the server counters on shutdown.
       - name: Report coverage
         run: |
           pnpm collect:coverage:server
