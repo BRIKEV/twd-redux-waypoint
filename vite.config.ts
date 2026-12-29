@@ -15,7 +15,12 @@ export default defineConfig({
   plugins: [
     waypoint(),
     // Tests run against the real server, so there is nothing for a mock service worker to intercept.
-    twd({ testFilePattern: '/twd-tests/**/*.twd.test.ts', serviceWorker: false }),
+    twd({
+      testFilePattern: '/twd-tests/**/*.twd.test.ts',
+      serviceWorker: false,
+      search: true, // filter box
+      pace: true, // speed selector
+    }),
     twdHmr(),
     // Counting slows the app a little, so do it only for `pnpm dev:ci` and in CI.
     !!process.env.CI && coverage(),

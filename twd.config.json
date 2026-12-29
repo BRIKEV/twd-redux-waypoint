@@ -1,5 +1,10 @@
 {
   "url": "http://localhost:5190",
   "webServer": { "command": "pnpm dev:ci -- --strictPort" },
-  "coverage": true
+  "coverage": true,
+  "record": {
+    "viewport": { "width": 1280, "height": 1080 },
+    "pace": 700,
+    "postRoll": 1500
+  }
 }
