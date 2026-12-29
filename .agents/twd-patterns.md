@@ -72,8 +72,9 @@ beforeEach(reset)
 
 ## Reading server data
 
-The types and seed data are in `catalog.server.ts`, `session.server.ts`, `orders.server.ts` and `shipping.ts`. Read them
-for product IDs, prices, stock and validation messages. Never import a `.server.ts` file from a test: Waypoint rejects it
+The types and seed data are in `catalog.server.ts`, `session.server.ts`, `checkout.server.ts` (delivery
+options and coupons), `orders.server.ts` and `shipping.ts`. Read them for product IDs, prices, stock and validation
+messages. Never import a `.server.ts` file from a test: Waypoint rejects it
 in the browser.
 
 ## Auth

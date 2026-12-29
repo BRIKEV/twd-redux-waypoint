@@ -7,7 +7,7 @@ type Module = typeof import('./account')
 
 export function loader({ context }: LoaderArgs) {
   const customer = context.get(signedIn)
-  const orders = ordersFor(customer.id).map(({ id, subtotal }) => ({ id, subtotal }))
+  const orders = ordersFor(customer.id).map(({ id, total }) => ({ id, total }))
   return { name: customer.name, orders }
 }
 
@@ -31,7 +31,7 @@ export default function Account({ data, actions }: RouteProps<Module>) {
       {data.orders.map((order) => (
         <p key={order.id}>
           <Link to="/orders/:orderId" params={{ orderId: order.id }}>
-            Order {order.id.slice(0, 8)} · USD {(order.subtotal / 100).toFixed(2)}
+            Order {order.id.slice(0, 8)} · USD {(order.total / 100).toFixed(2)}
           </Link>
         </p>
       ))}

@@ -4,7 +4,13 @@ import { createContextKey, createCookie, type RequestMiddleware } from '@reduxjs
 import { randomUUID } from 'node:crypto'
 
 type Customer = { id: string; name: string }
-type Session = { cart: Map<string, number>; customer?: Customer; shipping?: Shipping }
+export type Session = {
+  cart: Map<string, number>
+  customer?: Customer
+  shipping?: Shipping
+  delivery?: string
+  coupon?: string
+}
 
 const sessionId = createCookie('outfitters')
 const sessions = new Map<string, Session>()
@@ -18,10 +24,17 @@ export function signIn(session: Session) {
   session.customer ??= { id: randomUUID(), name: 'Robin' }
 }
 
+/** Forget the cart and every choice made at checkout. */
+export function closeCheckout(session: Session) {
+  delete session.shipping
+  delete session.delivery
+  delete session.coupon
+  session.cart.clear()
+}
+
 export function signOut(session: Session) {
   delete session.customer
-  delete session.shipping
-  session.cart.clear()
+  closeCheckout(session)
 }
 
 export const openSession: RequestMiddleware = async ({ request, context }, next) => {

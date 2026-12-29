@@ -1,7 +1,6 @@
 import { action, Link, type LoaderArgs, response, type RouteProps, useAction } from '@reduxjs/waypoint'
 
-import { readCart } from '../cart.server'
-import { findProduct } from '../catalog.server'
+import { changeQuantity, readCart } from '../cart.server'
 import { shopper } from '../session.server'
 
 type CartProps = RouteProps<typeof import('./cart')>
@@ -13,23 +12,8 @@ export function loader({ context }: LoaderArgs) {
 export const actions = {
   update: action({
     async handler(input: { id: string; quantity: number }, { context }) {
-      const product = typeof input?.id === 'string' && (await findProduct(input.id))
-      const cart = context.get(shopper).cart
-      if (
-        !product ||
-        !cart.has(product.id) ||
-        !Number.isInteger(input.quantity) ||
-        input.quantity < 0 ||
-        input.quantity > product.inventory
-      ) {
-        return response(
-          { issues: [{ message: 'Use a whole number within available stock. Try decreasing the quantity.' }] },
-          { status: 'unprocessable_content' },
-        )
-      }
-
-      if (input.quantity === 0) cart.delete(product.id)
-      else cart.set(product.id, input.quantity)
+      const problem = await changeQuantity(context.get(shopper).cart, input)
+      if (problem) return response({ issues: [{ message: problem }] }, { status: 'unprocessable_content' })
     },
   }),
 }

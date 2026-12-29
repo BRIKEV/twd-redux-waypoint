@@ -1,18 +1,18 @@
 import { action, Form, Link, type LoaderArgs, redirect, response, type RouteProps } from '@reduxjs/waypoint'
 import { useFormStatus } from 'react-dom'
 
-import { readCart } from '../cart.server'
+import { readCheckout } from '../checkout.server'
 import OrderSummary from '../components/OrderSummary'
 import { saveOrder } from '../orders.server'
-import { shopper, signedIn } from '../session.server'
+import { closeCheckout, shopper, signedIn } from '../session.server'
 
 type Module = typeof import('./review')
 
 export async function loader({ context }: LoaderArgs) {
-  const { shipping, cart } = context.get(shopper)
-  if (!cart.size) return redirect('/cart')
-  if (!shipping) return redirect('/checkout')
-  return { shipping, summary: await readCart(cart) }
+  const session = context.get(shopper)
+  if (!session.cart.size) return redirect('/cart')
+  if (!session.shipping) return redirect('/checkout')
+  return { shipping: session.shipping, summary: await readCheckout(session) }
 }
 
 export const actions = {
@@ -20,7 +20,7 @@ export const actions = {
     async handler(_input: undefined, { context }) {
       const customer = context.get(signedIn)
       const session = context.get(shopper)
-      const summary = await readCart(session.cart)
+      const summary = await readCheckout(session)
 
       // Check and consume this checkout together, with no further await.
       if (session.customer !== customer || !session.shipping || !session.cart.size) return redirect('/account')
@@ -35,8 +35,7 @@ export const actions = {
       }
 
       const orderId = saveOrder(customer.id, session.shipping, summary)
-      session.cart.clear()
-      delete session.shipping
+      closeCheckout(session)
       return redirect('/orders/:orderId', { params: { orderId } })
     },
   }),
