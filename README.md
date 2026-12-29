@@ -4,7 +4,7 @@ A working example of how to test a [Redux Waypoint](https://waypoint.reduxjs.org
 
 TWD is a test runner that lives in the page during development. You write tests with [Testing Library](https://testing-library.com/docs/queries/about/) queries, run them from the sidebar, and run the same files headlessly in CI.
 
-![TWD sidebar next to a Redux Waypoint store: a test fills in the shipping form and places an order, and then all six tests run and pass](./docs/twd-redux-waypoint-testing.gif)
+![TWD sidebar next to a Redux Waypoint store: a test sees a coupon rejected at checkout, adds a second daypack and gets the discount, and then all eleven tests run and pass](./docs/twd-redux-waypoint-testing.gif)
 
 | Step | What you get |
 | --- | --- |
@@ -51,7 +51,7 @@ The official [testing guide](https://waypoint.reduxjs.org/docs/guides/testing/) 
 
 - **See every scenario.** Each test is listed next to your app. Run one and the app stays on the screen it reached, a bit like opening a story in Storybook, but with your real routes and data.
 - **No rebuild.** Tests run on the dev server and reload when you edit them.
-- **Fast.** The six tests here, including a full checkout, take about four seconds.
+- **Fast.** The 11 tests here, including two full checkouts, take about 12 seconds.
 - **Same tests in CI.** `twd-cli` runs them headlessly with no changes.
 - **Coverage for both sides.** One report combines browser and server code.
 
@@ -59,7 +59,7 @@ The two approaches work well together. Keep unit tests for pure logic, and use r
 
 ## What is tested
 
-The app is an outdoor equipment store with a catalog, cart, sign-in, checkout and orders. The tests are in [`twd-tests/storefront.twd.test.ts`](./twd-tests/storefront.twd.test.ts).
+The app is an outdoor equipment store with a catalog, cart, sign-in, checkout and orders. The tests are in [`storefront.twd.test.ts`](./twd-tests/storefront.twd.test.ts) and [`checkout-totals.twd.test.ts`](./twd-tests/checkout-totals.twd.test.ts).
 
 | Test | Waypoint feature |
 | --- | --- |
@@ -69,6 +69,15 @@ The app is an outdoor equipment store with a catalog, cart, sign-in, checkout an
 | Remembers a viewed product | Your own Redux slice, read with `select` |
 | Asks a signed-out customer to sign in | Route middleware and redirects |
 | Places an order | Forms, sessions and the full checkout |
+| Updates the total without losing the address | Actions that refresh the loader data while a form is half filled in |
+| Rejects a coupon until the order is large enough | Validation issues and preserved form values |
+| Stops the discount when the order gets too small | Totals worked out again by the loader |
+| Keeps the quantity within the available stock | Action issues shown in one table row |
+| Charges the discount and the delivery in the final order | The same totals on three routes |
+
+At checkout, the customer edits the cart, picks a delivery option and adds a coupon next to the address form. The browser sends only those choices, and [`checkout.server.ts`](./checkout.server.ts) works out every amount. The demo coupons are `TRAIL10` (10% off) and `SUMMIT25` ($25 off orders from $150):
+
+![Redux Waypoint checkout recorded by a TWD test: SUMMIT25 is rejected for a $79 order, a second daypack is added and the total drops from $158 to $133](./docs/checkout-coupon.gif)
 
 A test reads like the steps a customer takes:
 
@@ -187,9 +196,10 @@ Try it. In [`cart.server.ts`](./cart.server.ts), rename a field that `readCart` 
 `pnpm typecheck` fails in every place that reads it, on the server and in the browser:
 
 ```
-cart.server.ts(19,59): error TS2339: Property 'lineCents' does not exist on type '{ product: Product; quantity: number; totalCents: number; }'.
-components/OrderSummary.tsx(9,40): error TS2339: Property 'lineCents' does not exist on type '{ product: Product; quantity: number; totalCents: number; }'.
-routes/cart.tsx(45,30): error TS2339: Property 'lineCents' does not exist on type '{ product: Product; quantity: number; totalCents: number; }'.
+cart.server.ts(36,59): error TS2339: Property 'lineCents' does not exist on type '{ product: Product; quantity: number; totalCents: number; }'.
+components/OrderSummary.tsx(11,40): error TS2339: Property 'lineCents' does not exist on type '{ product: Product; quantity: number; totalCents: number; }'.
+routes/cart.tsx(29,30): error TS2339: Property 'lineCents' does not exist on type '{ product: Product; quantity: number; totalCents: number; }'.
+routes/checkout.tsx(114,50): error TS2339: Property 'lineCents' does not exist on type '{ product: Product; quantity: number; totalCents: number; }'.
 ```
 
 If your components also call a JSON API from the browser, turn the service worker on, mock those requests and add a contract for them. The [Vue example](https://github.com/BRIKEV/twd-vue-example) shows how, and the [documentation](https://twd.dev/contract-testing) explains the options.
@@ -206,14 +216,14 @@ pnpm collect:coverage:text
 
 `pnpm test:ci` starts `pnpm dev:ci`, which turns coverage on. The plugin serves the server counters at `/__test/coverage` and writes them to `.nyc_output/server.json` when that server stops.
 
-Use `pnpm collect:coverage:html` for a report you can browse in `coverage/index.html`. These are the results for the six tests in this repository:
+Use `pnpm collect:coverage:html` for a report you can browse in `coverage/index.html`. These are the results for the 11 tests in this repository:
 
 | Counted code | Lines covered |
 | --- | --- |
-| Browser only | 39.87% |
-| Browser and server | 86.38% |
+| Browser only | 44.44% |
+| Browser and server | 91.39% |
 
-The report also shows what is missing. For example, no test opens the account page or changes a quantity in the cart.
+The report also shows what is missing. For example, no test signs out or changes a quantity on the cart page.
 
 ### How it works
 
