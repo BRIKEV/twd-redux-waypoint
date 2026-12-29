@@ -2,7 +2,19 @@
 
 A working example of how to test a [Redux Waypoint](https://waypoint.reduxjs.org/) app in the browser with [TWD (Test While Developing)](https://twd.dev). The tests run in a sidebar next to your app and use the real loaders, actions, middleware and sessions. No request is mocked.
 
-![Redux Waypoint tests running in the TWD sidebar, from the catalog to a confirmed order](./docs/twd-redux-waypoint-testing.gif)
+TWD is a test runner that lives in the page during development. You write tests with [Testing Library](https://testing-library.com/docs/queries/about/) queries, run them from the sidebar, and run the same files headlessly in CI.
+
+![TWD sidebar next to a Redux Waypoint store: a test fills in the shipping form and places an order, and then all six tests run and pass](./docs/twd-redux-waypoint-testing.gif)
+
+| Step | What you get |
+| --- | --- |
+| [Run it](#run-it) | The sidebar next to the store, and the same tests in the terminal |
+| [What is tested](#what-is-tested) | A test explained line by line |
+| [Add TWD to your own Waypoint app](#add-twd-to-your-own-waypoint-app) | The four things a server-rendered Waypoint app needs |
+| [Contract testing](#contract-testing) | Why there are no mocks to check, and what catches wrong data instead |
+| [Code coverage](#code-coverage-for-loaders-and-actions) | One report for browser and server code |
+| [Video of a test](#video-of-a-test) | A clip for whoever reviews your pull request |
+| [Continuous integration](#continuous-integration) | Two GitHub Actions workflows |
 
 ## Run it
 
@@ -13,7 +25,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:5190 and press **Run All** in the sidebar.
+Open http://localhost:5190 and press **Run All** in the sidebar, or the play button next to one test. Set **Speed** to 300 or 600 ms to follow each step.
 
 To run the same tests headlessly:
 
@@ -22,6 +34,16 @@ pnpm test:ci
 ```
 
 `twd-cli` starts `pnpm dev:ci` when nothing is listening on port 5190, then stops that server when the run ends. If the app is already running, it uses that server and leaves it running.
+
+Some useful options:
+
+```sh
+# Only the tests whose name matches
+pnpm exec twd-cli run --test "places an order"
+
+# Look for flaky tests: slow down the CPU and repeat
+pnpm exec twd-cli run --cpu-throttle 6 --repeat 5
+```
 
 ## Why TWD for Redux Waypoint
 
@@ -52,9 +74,14 @@ A test reads like the steps a customer takes:
 
 ```ts
 it('adds a product and updates the cart count in the header', async () => {
+  // 1. Open the page. The real loader reads the product.
   await visit('/products/switchback-22')
+
+  // 2. Use it as a person would. The real action changes the session.
   await userEvent.click(await screenDom.findByRole('button', { name: 'Add to cart' }))
   await screenDom.findByText('Added to cart.')
+
+  // 3. Check the result. The header belongs to the parent layout, so its loader ran again.
   twd.should(await screenDom.findByRole('link', { name: 'Cart (1)' }), 'be.visible')
 })
 ```
@@ -78,7 +105,12 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [
     waypoint(),
-    twd({ testFilePattern: '/twd-tests/**/*.twd.test.ts', serviceWorker: false }),
+    twd({
+      testFilePattern: '/twd-tests/**/*.twd.test.ts',
+      serviceWorker: false,
+      search: true, // filter box
+      pace: true, // speed selector
+    }),
     twdHmr(),
   ],
 })
@@ -134,6 +166,34 @@ beforeEach(reset)
 
 The reset affects only the caller's session, so several test runs can share one server. If your app uses a shared database, reset its test data in the same endpoint and give each parallel run its own database.
 
+## Contract testing
+
+`twd-cli` can check every mock against an OpenAPI spec, so a mock cannot drift from the API. This repository has no contract, because it has no mocks: a contract here would report `Mocks validated: 0` and always pass.
+
+Mocking the browser's requests would not help either. Loaders call their data sources on the server. What reaches the browser is the rendered result of the page, sent as a React Server Components stream (`text/x-component`), and an OpenAPI spec does not describe that.
+
+Two other checks cover the same risk:
+
+- **The tests use the real loaders and actions**, so there is no copy of the data to go out of date.
+- **The types come from the loader.** `RouteProps<Module>` gives a route the exact type its loader returns, and CI runs `pnpm typecheck`.
+
+Try it. In [`cart.server.ts`](./cart.server.ts), rename a field that `readCart` returns:
+
+```diff
+-      return { product, quantity, lineCents: product.priceCents * quantity }
++      return { product, quantity, totalCents: product.priceCents * quantity }
+```
+
+`pnpm typecheck` fails in every place that reads it, on the server and in the browser:
+
+```
+cart.server.ts(19,59): error TS2339: Property 'lineCents' does not exist on type '{ product: Product; quantity: number; totalCents: number; }'.
+components/OrderSummary.tsx(9,40): error TS2339: Property 'lineCents' does not exist on type '{ product: Product; quantity: number; totalCents: number; }'.
+routes/cart.tsx(45,30): error TS2339: Property 'lineCents' does not exist on type '{ product: Product; quantity: number; totalCents: number; }'.
+```
+
+If your components also call a JSON API from the browser, turn the service worker on, mock those requests and add a contract for them. The [Vue example](https://github.com/BRIKEV/twd-vue-example) shows how, and the [documentation](https://twd.dev/contract-testing) explains the options.
+
 ## Code coverage for loaders and actions
 
 One run measures the browser code and the server code: loaders, actions, middleware and `.server.ts` files. Stop `pnpm dev` first, then run the tests and print the report:
@@ -165,6 +225,14 @@ The report also shows what is missing. For example, no test opens the account pa
 
 Server counters keep adding up until the server stops, so restart `pnpm dev:ci` when you want fresh numbers. The plugin is never part of a production build.
 
+## Video of a test
+
+```sh
+pnpm exec twd-cli run --record --test "places an order"
+```
+
+This needs [ffmpeg](https://ffmpeg.org/) 8 or later. You get one clip per test in `.twd/report/recordings/`, without the sidebar. The size and speed of the clips are under `record` in [`twd.config.json`](./twd.config.json).
+
 ## Continuous integration
 
 [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on every push and pull request to `main`. It lints the tests, checks the types, builds the app and runs the tests with the `twd-cli` GitHub Action. `twd-cli` starts the dev server from `twd.config.json`. The run page shows the test results and the combined coverage, and you can download both reports.
@@ -180,3 +248,9 @@ Tested with Redux Waypoint 0.9.0, `twd-js` 1.19.0, `twd-cli` 1.17.0, React 19.3 
 ## Credits
 
 The store comes from the official [Redux Waypoint](https://github.com/reduxjs/redux-waypoint) storefront tutorial, used under the [MIT license](./LICENSE). This repository adds the TWD setup, tests and coverage. It is not an official Redux project.
+
+## Learn more
+
+- [TWD documentation](https://twd.dev/)
+- [Redux Waypoint documentation](https://waypoint.reduxjs.org/docs/)
+- The same idea in other frameworks: [Vue](https://github.com/BRIKEV/twd-vue-example), [Solid](https://github.com/BRIKEV/twd-solid-example), [Angular](https://github.com/BRIKEV/twd-angular-example) and [VanJS](https://github.com/BRIKEV/twd-vanjs-example)

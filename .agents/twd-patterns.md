@@ -30,6 +30,12 @@ pnpm exec twd-cli run --test "places an order"
 # Only the tests this branch added or changed
 pnpm exec twd-cli run --changed-since origin/main
 
+# Look for flaky tests: slow down the CPU and repeat
+pnpm exec twd-cli run --cpu-throttle 6 --repeat 5
+
+# Record one clip per matched test (needs ffmpeg 8 or later)
+pnpm exec twd-cli run --record --test "places an order"
+
 # Lint TWD tests, applying the safe fixes (no dev server needed)
 pnpm lint:twd --fix
 ```
@@ -41,6 +47,8 @@ Every run writes `.twd/report/`: `run.json` (the result), `summary.md` and `inde
 - **Never call `twd.visit()`.** Waypoint reloads the document, which stops the run. Use `visit()` from `twd-tests/app.ts`.
 - **Do not mock requests.** Loaders and actions run on the server, where the service worker can't reach them. It is
   turned off and there is no `mock-sw.js`. Tests use the real server.
+- **There is no OpenAPI contract.** With no mocks there is nothing to validate. `pnpm typecheck` catches a loader and a
+  component that disagree.
 - **Tests live in `twd-tests/` and end in `.twd.test.ts`.** Other locations and `.tsx` files are not discovered.
 
 ## Standard Imports
