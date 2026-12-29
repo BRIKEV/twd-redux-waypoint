@@ -1,8 +1,10 @@
-import type { readCart } from '../cart.server'
+import type { CheckoutSummary } from '../checkout.server'
+
+import OrderTotals from './OrderTotals'
 
 const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
-export default function OrderSummary({ items, subtotal }: Awaited<ReturnType<typeof readCart>>) {
+export default function OrderSummary({ items, ...totals }: CheckoutSummary) {
   return (
     <section>
       <h2>Order summary</h2>
@@ -15,7 +17,7 @@ export default function OrderSummary({ items, subtotal }: Awaited<ReturnType<typ
           <strong>{price.format(lineCents / 100)}</strong>
         </div>
       ))}
-      <p className="price">Total {price.format(subtotal / 100)}</p>
+      <OrderTotals {...totals} />
     </section>
   )
 }
